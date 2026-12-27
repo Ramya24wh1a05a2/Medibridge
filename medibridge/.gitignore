@@ -1,0 +1,6 @@
+node_modules
+.env
+backend/uploads/*
+!backend/uploads/.gitkeep
+backend/medibridge.db
+backend/vector_store.json

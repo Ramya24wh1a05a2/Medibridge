@@ -1,0 +1,485 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MediBridge</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 200 200' role='img' aria-label='MediBridge logo'><rect width='200' height='200' rx='44' fill='%232563ff'/><path d='M100 162C40 120 30 82 56 58 76 42 96 52 100 70 104 52 124 42 144 58 170 82 160 120 100 162Z' fill='%23fff'/><path d='M50 104H82L94 80 112 128 124 104H150' stroke='%232563ff' stroke-width='9' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#12203a;--mut:#667089;--bg:#f3f5fa;--card:#fff;--line:#e2e6f0;--navy:#0d1b3d;--blue:#2563ff;--ok:#12a26b;--hi:#ef5b4c;--lo:#e59a14}
+*{box-sizing:border-box}body{margin:0;font:15px/1.6 'Plus Jakarta Sans',system-ui,sans-serif;color:var(--ink);background:var(--bg)}
+h1,h2,h3{margin:0;line-height:1.2}button,input,select{font:inherit}
+button{cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{background:var(--blue);color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:600}
+.btn:disabled{opacity:.6;cursor:wait}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.danger{background:#fff;color:var(--hi);border:1px solid #f3c4bf}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;margin-bottom:18px}
+.mut{color:var(--mut)}.small{font-size:.85rem}
+/* auth */
+#authv{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.brand{background:var(--navy);color:#fff;padding:56px;display:flex;flex-direction:column;justify-content:center;gap:28px}
+.brand h1{font-size:2.6rem;font-weight:800;max-width:14ch}.brand p{color:#aeb9d6;max-width:40ch;margin:0}
+.lock{display:flex;align-items:center;gap:18px;font-size:2rem;font-weight:800}.pts{list-style:none;margin:0;padding:0;display:grid;gap:12px}.pts li{padding-left:30px;position:relative;color:#dbe5ff}.pts li:before{content:"";position:absolute;left:0;top:5px;width:16px;height:16px;border-radius:50%;background:#12a26b}.pts li:after{content:"";position:absolute;left:5px;top:8px;width:5px;height:8px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg)}.logo{display:flex;align-items:center;gap:10px}.demo{background:#16295a;border-radius:16px;padding:18px;max-width:440px}
+.demo div.r{display:grid;grid-template-columns:110px 1fr 50px;gap:12px;align-items:center;padding:8px 0;font-size:.85rem}
+.demo .strip{background:#22376d}
+.formside{display:flex;align-items:center;justify-content:center;padding:32px}
+.form{width:100%;max-width:360px}.form h2{font-size:1.7rem;margin-bottom:6px}
+.seg{display:flex;background:#e8ecf6;border-radius:10px;padding:4px;margin:18px 0}
+.seg button{flex:1;border:0;background:none;border-radius:8px;padding:8px;font-weight:600;color:var(--mut)}.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0001}
+.form input{margin-bottom:12px}.err{color:var(--hi);min-height:1.5em;font-size:.9rem;margin:6px 0}
+/* shell */
+#app{display:none;min-height:100vh}#app.on{display:grid;grid-template-columns:240px 1fr}
+aside{background:var(--navy);color:#cfd7ee;padding:24px 16px;display:flex;flex-direction:column;position:sticky;top:0;height:100vh}
+aside .logo{color:#fff;font-weight:800;font-size:1.3rem;padding:0 10px 24px}
+aside nav button{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;color:inherit;padding:11px 12px;border-radius:10px;margin-bottom:4px;text-align:left;font-weight:500}
+aside nav button:hover{background:#ffffff14}aside nav button.on{background:var(--blue);color:#fff}
+svg.i{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.who{margin-top:auto;padding:14px 10px 0;border-top:1px solid #ffffff22;font-size:.85rem}
+.who button{margin-top:8px;width:100%;background:#ffffff14;border:0;color:#fff;border-radius:8px;padding:8px}
+main{padding:36px 40px;max-width:980px;width:100%}main h2{font-size:1.7rem;margin-bottom:4px}main>section>p.mut{margin:0 0 22px}
+section{display:none}section.on{display:block}
+.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1 1 180px}
+.drop{display:block;border:2px dashed #c3cbe0;border-radius:14px;padding:30px;text-align:center;cursor:pointer;margin:14px 0;background:#fafbff}
+.drop.over,.drop:hover{border-color:var(--blue);background:#eef3ff}.drop input{display:none}.drop b{display:block}
+table{width:100%;border-collapse:collapse}th{text-align:left;font-weight:600;color:var(--mut);font-size:.85rem}td,th{padding:6px 6px;border-bottom:1px solid var(--line)}td input{padding:7px 8px}
+/* history */
+.item{display:flex;justify-content:space-between;align-items:center;padding:16px 18px;border:1px solid var(--line);border-radius:14px;background:#fff;margin-bottom:10px;cursor:pointer}
+.item:hover{border-color:var(--blue)}.chip{white-space:nowrap;display:inline-block;padding:2px 11px;border-radius:999px;font-size:.78rem;font-weight:600}
+.c-ok{background:#dcf5ea;color:#0c7a50}.c-hi{background:#fde3e0;color:#c23a2c}.c-lo{background:#fdefd0;color:#9a6408}
+.sum{display:flex;gap:12px;margin:14px 0 4px;flex-wrap:wrap}.sum div{flex:1 1 130px;background:var(--bg);border-radius:12px;padding:12px 16px}.sum b{font-size:1.6rem;display:block;line-height:1.1}
+.res{display:grid;grid-template-columns:minmax(120px,1.2fr) 1fr minmax(140px,1.6fr) 100px;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.res:last-child{border:0}.res .nm{font-weight:600}.res .v{font-weight:800}
+.strip{position:relative;height:10px;border-radius:6px;background:#e4e8f3}.strip .band{position:absolute;top:0;bottom:0;background:#bfe9d6;border-radius:6px}
+.strip .pin{position:absolute;top:-4px;width:6px;height:18px;border-radius:3px;margin-left:-3px;background:var(--ok);box-shadow:0 0 0 2px #fff}
+.strip .pin.hi{background:var(--hi)}.strip .pin.lo{background:var(--lo)}
+.expl p{margin:0 0 10px}.expl h4{margin:20px 0 6px;font-size:1rem;color:var(--blue)}.expl ul{margin:0 0 8px;padding-left:20px}.expl li{margin-bottom:6px}.srcs{font-size:.82rem;color:var(--mut);border-top:1px solid var(--line);padding-top:10px;margin-top:12px}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+/* chat */
+#cm{min-height:260px;max-height:48vh;overflow:auto;margin:14px 0;display:flex;flex-direction:column;gap:10px}
+.msg{white-space:pre-wrap;padding:11px 15px;border-radius:14px;max-width:82%}.msg.u{background:var(--blue);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}.msg.a{background:var(--bg);border-bottom-left-radius:4px}
+.sg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.sg button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;font-size:.85rem}.sg button:hover{border-color:var(--blue);color:var(--blue)}
+.dots span{display:inline-block;width:7px;height:7px;margin:0 2px;border-radius:50%;background:var(--mut);animation:b 1s infinite}.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes b{50%{opacity:.25}}
+#toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 20px;border-radius:12px;display:none;z-index:9;max-width:90vw}#toast.bad{background:var(--hi)}
+.res{grid-template-columns:minmax(150px,1.4fr) minmax(110px,.8fr) minmax(150px,1.5fr) minmax(150px,1.2fr);padding:15px 0}
+.mean{font-weight:400;color:var(--mut);font-size:.84rem;line-height:1.35;margin-top:2px}
+.card h4{margin:20px 0 8px;font-size:.95rem;color:var(--blue)}.card h4:first-child{margin-top:0}
+.c-normal{background:#dcf5ea;color:#0c7a50}.c-mild{background:#fdf0cf;color:#8a5b00}.c-moderate{background:#fde1cc;color:#a04a10}.c-serious{background:#fbdcd9;color:#b3261e}.c-unknown{background:#e8ecf6;color:#4b5570}
+.pin.normal{background:var(--ok)}.pin.mild{background:#e5a50a}.pin.moderate{background:#ef7a2b}.pin.serious{background:#d83a3a}.pin.unknown{background:#8a93ab}
+.pin.before{background:#fff;border:3px solid #6b7aa3;width:12px;margin-left:-6px;box-shadow:none}
+.tags{display:flex;gap:8px;flex-wrap:wrap}.tag{background:var(--bg);border-radius:8px;padding:3px 10px;font-size:.85rem}.tag.ok{background:#dcf5ea;color:#0c7a50}
+.legend{display:flex;gap:18px;flex-wrap:wrap;align-items:center;font-size:.85rem;color:var(--mut);margin:6px 0 4px}.legend i{display:inline-block;width:26px;height:10px;border-radius:5px;background:#bfe9d6;vertical-align:middle;margin-right:6px}.legend b{display:inline-block;width:6px;height:16px;border-radius:3px;background:var(--ok);vertical-align:middle;margin-right:6px}.legend b.bf{background:#fff;border:3px solid #6b7aa3;width:12px;box-sizing:border-box}
+.three{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-bottom:18px}.three .card{margin:0}.three ul,.card ul{margin:0;padding-left:20px}.three li,.card li{margin-bottom:7px}
+.how{margin-top:16px;font-size:.88rem;color:var(--mut)}.how summary{cursor:pointer;font-weight:600}
+.cres{display:grid;grid-template-columns:minmax(150px,1.2fr) minmax(170px,1.6fr) minmax(190px,1.4fr);gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line)}.cres:last-child{border:0}
+.dbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:#eef3ff;border:1px solid #cddcff;border-radius:12px;padding:10px 14px;margin:12px 0 0;font-size:.9rem}
+.prev{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;background:#fafbff}
+.prev img{width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--line)}
+.prev .pdfi{width:56px;height:72px;border-radius:8px;background:#fde1cc;color:#a04a10;font-weight:800;display:flex;align-items:center;justify-content:center}
+.prev .pm{flex:1 1 200px}.prev .ver{flex-basis:100%}.prev .ver .row{margin:8px 0}
+textarea{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font:inherit;resize:vertical}
+.row>.att{flex:0 0 auto;padding:10px 14px;cursor:pointer;display:inline-flex;align-items:center}
+@media(max-width:820px){#authv{grid-template-columns:1fr}.brand{padding:32px}.brand h1{font-size:2rem}
+#app.on{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;padding:10px}aside .logo{padding:0 10px}aside nav{display:flex;flex:1}aside nav button span{display:none}.who{margin:0;border:0;padding:0}.who .nme{display:none}
+main{padding:20px 16px}.res{grid-template-columns:1fr 1fr}.res .strip{grid-column:1/3;order:3}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(max-width:820px){.cres{grid-template-columns:1fr}.res .strip{order:0}}
+</style>
+<style>@media(min-width:900px){html.big aside{height:80vh;overflow-y:auto}}</style>
+<style>
+.tsize{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0;font-size:.9rem}
+.tsize div{display:flex;padding:3px;border-radius:10px;background:#8892aa2e}
+.tsize button{display:grid;place-items:center;flex:none;margin:0;padding:0;line-height:1;width:38px;height:32px;border:0;border-radius:8px;background:none;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+.tsize button:last-child{font-size:1.3rem}
+.tsize button[aria-pressed=true]{background:#2563ff;color:#fff}
+aside .who{margin-top:auto;padding:14px 12px;border:0;border-radius:16px;background:#ffffff0f}
+aside #who{display:flex;align-items:center;gap:10px;font-weight:700;color:#fff;margin-bottom:12px;text-transform:capitalize}
+aside #who:not(:empty)::before{content:"";width:10px;height:10px;border-radius:50%;background:#34d399;flex:none}
+aside .who select{width:100%;background-color:#ffffff14;color:#fff;border:1px solid #ffffff26;border-radius:10px;padding:9px 12px}
+aside .who select option{color:#111}
+aside .who>button{width:100%;margin-top:2px;padding:9px;background:none;border:1px solid #ffffff33;border-radius:10px;color:#fff}
+aside .who>button:hover{background:#ffffff14}
+</style>
+<style id="polish">
+/* Gentle polish for every page. Delete this block to undo it. */
+body{line-height:1.6;-webkit-font-smoothing:antialiased}
+main{width:100%;max-width:1040px;margin-inline:auto}
+main h2{font-size:1.9rem;letter-spacing:-.02em;margin-bottom:4px}
+.card{border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 24px #0d1b3d0f}
+.card h3{margin-bottom:6px}
+.btn{border-radius:12px;font-weight:600;min-height:44px;transition:filter .15s,box-shadow .15s}
+.btn:hover{filter:brightness(1.06);box-shadow:0 6px 16px #2563ff33}
+.btn.ghost{background:#fff;border:1px solid var(--line)}
+input,select{min-height:46px;border-radius:12px}
+input:focus,select:focus{outline:3px solid #2563ff33;border-color:#2563ff}
+.drop{border-radius:18px;background:#f8faff;padding:44px 20px}.drop:hover{border-color:#2563ff;background:#eef3ff}
+.item{border-radius:16px;transition:box-shadow .15s}.item:hover{box-shadow:0 8px 22px #0d1b3d1a}
+.msg{border-radius:18px;padding:14px 18px;line-height:1.65;max-width:min(85%,620px)}
+.msg.a{background:#eef3ff;border-bottom-left-radius:6px}.msg.u{border-bottom-right-radius:6px}
+.chip{border-radius:99px;font-weight:600}
+table{width:100%}th{text-align:left;font-size:.85rem;color:var(--mut)}
+.form{background:#fff;padding:28px;min-width:min(100%,420px);border-radius:22px;border:1px solid var(--line);box-shadow:0 16px 44px #0d1b3d14}
+.form h2{margin-top:14px}.form input,.form .btn{width:100%}
+#ask .card div:empty:not(#cm){display:none}
+@media(max-width:600px){main h2{font-size:1.5rem}.form{padding:20px}.msg{max-width:95%}}
+</style>
+<style>@media(max-width:600px){#authv{grid-template-columns:minmax(0,1fr)!important}.brand{min-width:0;padding:28px 20px!important}.brand h1{font-size:1.8rem!important;overflow-wrap:anywhere}.formside{min-width:0;padding:16px!important}.form{min-width:0!important;width:100%}}</style>
+<style id="pulse">
+/* "Pulse" style. Delete this block to undo it. */
+:root{--ink:#0d1b3d;--mut:#5f6b85;--bg:#f4f6fb;--line:#e3e8f4;--blue:#2563ff}
+body{background:var(--bg)}
+svg[aria-label="MediBridge logo"] rect{fill:#2563ff}svg[aria-label="MediBridge logo"] [stroke="#2563ff"]{stroke:#60a5fa}
+.brand{background:radial-gradient(circle at 85% 12%,#60a5fa55,transparent 40%),linear-gradient(160deg,#0d1b3d,#1d3f8f);position:relative}
+.form,.card{border:0;border-radius:26px;box-shadow:0 14px 40px #0d1b3d14}
+.btn{background:linear-gradient(120deg,#2563ff,#4c84ff);border-radius:999px;padding-inline:26px}
+.btn:hover{transform:translateY(-2px);box-shadow:0 10px 22px #2563ff40}
+.btn.ghost,.btn.danger{background:#fff}
+input,select{border-radius:16px}input:focus,select:focus{outline:3px solid #2563ff33;border-color:#2563ff}
+.drop{border:2px dashed #a9c3ff;border-radius:26px;background:linear-gradient(135deg,#f2f6ff,#f8faff);padding:54px 20px}
+.drop::before{content:"+";display:grid;place-items:center;width:58px;height:58px;margin:0 auto 12px;border-radius:50%;background:#60a5fa;color:#fff;font-size:2rem;line-height:1}
+.drop:hover{border-color:#2563ff;background:#eaf1ff}
+.item{border-radius:22px;border-left:6px solid #2563ff}
+.msg.a{background:#eef3ff}.msg.u{background:#0d1b3d;color:#fff}
+.seg button.on{color:#2563ff}.tsize button[aria-pressed=true]{background:#2563ff}
+@media(min-width:900px){
+aside{background:#0d1b3d;margin:14px 0 14px 14px;border-radius:28px;height:calc(100vh - 28px);top:14px;overflow-y:auto;box-shadow:0 14px 40px #0d1b3d30}
+html.big aside{height:calc(80vh - 24px)}
+aside nav button{border-radius:999px}aside nav button.on{background:#2563ff;color:#fff}
+}
+@media(prefers-reduced-motion:reduce){.btn:hover{transform:none}}
+</style>
+<style id="photo">
+/* Whole page background. To use your own photo, put background.jpg in the frontend folder. */
+body{background:linear-gradient(#f4f8ff59,#f4f8ff59),url("background.jpg") center/cover fixed no-repeat,url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%271600%27%20height%3D%27900%27%20viewBox%3D%270%200%201600%20900%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27g%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%271%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23eaf3ff%27/%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23bcd6ff%27/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D%271600%27%20height%3D%27900%27%20fill%3D%27url%28%23g%29%27/%3E%3Cg%20fill%3D%27%23fff%27%20opacity%3D%27.6%27%3E%3Ccircle%20cx%3D%271380%27%20cy%3D%27130%27%20r%3D%27230%27/%3E%3Ccircle%20cx%3D%27180%27%20cy%3D%27760%27%20r%3D%27280%27/%3E%3Ccircle%20cx%3D%27820%27%20cy%3D%27960%27%20r%3D%27240%27/%3E%3C/g%3E%3Cg%20fill%3D%27%237fa9f5%27%20opacity%3D%27.45%27%3E%3Cpath%20d%3D%27M760%2070h40v40h40v40h-40v40h-40v-40h-40v-40h40z%27/%3E%3Cpath%20d%3D%27M1500%20470h24v24h24v24h-24v24h-24v-24h-24v-24h24z%27/%3E%3Cpath%20d%3D%27M90%20110h24v24h24v24h-24v24H90v-24H66v-24h24z%27/%3E%3C/g%3E%3Cg%20transform%3D%27rotate%28-8%20230%20680%29%27%3E%3Crect%20x%3D%2790%27%20y%3D%27500%27%20width%3D%27270%27%20height%3D%27350%27%20rx%3D%2724%27%20fill%3D%27%23fff%27%20stroke%3D%27%232563ff%27%20stroke-width%3D%278%27/%3E%3Crect%20x%3D%27170%27%20y%3D%27478%27%20width%3D%27110%27%20height%3D%2744%27%20rx%3D%2714%27%20fill%3D%27%232563ff%27/%3E%3Cg%20stroke%3D%27%23a9c3ff%27%20stroke-width%3D%2714%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M130%20580h120M130%20630h190M130%20680h160M130%20730h190M130%20780h110%27/%3E%3C/g%3E%3Cg%20fill%3D%27%2315935f%27%3E%3Ccircle%20cx%3D%27312%27%20cy%3D%27580%27%20r%3D%2713%27/%3E%3Ccircle%20cx%3D%27312%27%20cy%3D%27780%27%20r%3D%2713%27/%3E%3C/g%3E%3C/g%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%231d3f8f%27%20stroke-width%3D%2722%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M1270%20520v120a90%2090%200%200%200%20180%200V520%27/%3E%3Cpath%20d%3D%27M1360%20730v40c0%20110-240%20120-240%2010v-40%27/%3E%3C/g%3E%3Ccircle%20cx%3D%271120%27%20cy%3D%27705%27%20r%3D%2752%27%20fill%3D%27%232563ff%27%20stroke%3D%27%231d3f8f%27%20stroke-width%3D%2714%27/%3E%3Ccircle%20cx%3D%271120%27%20cy%3D%27705%27%20r%3D%2718%27%20fill%3D%27%23fff%27/%3E%3Cg%20fill%3D%27%230d1b3d%27%3E%3Ccircle%20cx%3D%271270%27%20cy%3D%27514%27%20r%3D%2720%27/%3E%3Ccircle%20cx%3D%271450%27%20cy%3D%27514%27%20r%3D%2720%27/%3E%3C/g%3E%3Cg%20transform%3D%27translate%281400%20260%29%27%20stroke%3D%27%232563ff%27%20stroke-width%3D%277%27%20fill%3D%27%23fff%27%3E%3Cpath%20d%3D%27M0%200v120a24%2024%200%200%200%2048%200V0z%27/%3E%3Cpath%20d%3D%27M80%200v120a24%2024%200%200%200%2048%200V0z%27/%3E%3Cpath%20d%3D%27M4%2070v50a20%2020%200%200%200%2040%200V70z%27%20fill%3D%27%23ff8d85%27%20stroke%3D%27none%27/%3E%3Cpath%20d%3D%27M84%2045v75a20%2020%200%200%200%2040%200V45z%27%20fill%3D%27%2360a5fa%27%20stroke%3D%27none%27/%3E%3C/g%3E%3C/svg%3E") center/cover fixed no-repeat,#dbeaff}
+#app,#authv,.formside{background:none}
+.brand{background:#0d1b3dcc;margin:24px;border-radius:32px}
+.card,.form{background:#ffffffd1;backdrop-filter:blur(2px)}
+main h2,main h2+p{text-shadow:0 0 10px #fff,0 0 4px #fff}
+@media(min-width:900px){.brand{min-height:calc(100vh - 48px)}}
+</style>
+</head><body>
+
+<div id="authv">
+ <div class="brand">
+  <div class="lock"><svg width="84" height="84" viewBox="0 0 200 200" role="img" aria-label="MediBridge logo"><rect width="200" height="200" rx="44" fill="#2563ff"/><path d="M100 162C40 120 30 82 56 58 76 42 96 52 100 70 104 52 124 42 144 58 170 82 160 120 100 162Z" fill="#fff"/><path d="M50 104H82L94 80 112 128 124 104H150" stroke="#2563ff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MediBridge</span></div>
+  <h1>Understand every result on your lab report.</h1>
+  <p>Upload a report, see exactly where each result sits against its printed range, and ask questions in everyday language.</p>
+  <ul class="pts"><li>Reads PDFs and photos of reports</li><li>Shows every result against its range</li><li>Answers follow-up questions by text or voice</li></ul>
+ </div>
+ <div class="formside"><div class="form">
+  <select class="lang" aria-label="Language"></select><h2 id="ft">Welcome back</h2>
+  <div class="seg"><button id="mL" class="on" onclick="mode('login')">Log in</button><button id="mR" onclick="mode('register')">Create account</button></div>
+  <input id="an" placeholder="Your name" style="display:none" autocomplete="name">
+  <input id="ae" type="email" placeholder="Email" autocomplete="email">
+  <input id="ap" type="password" placeholder="Password (8+ characters, letters and numbers)" autocomplete="current-password" onkeydown="if(event.key==='Enter')submitAuth()">
+  <div class="err" id="aerr"></div>
+  <button class="btn" id="ab" style="width:100%" onclick="submitAuth()">Log in</button>
+ </div></div>
+</div>
+
+<div id="app">
+ <aside>
+  <div class="logo"><svg width="34" height="34" viewBox="0 0 200 200" role="img" aria-label="MediBridge logo"><rect width="200" height="200" rx="44" fill="#2563ff"/><path d="M100 162C40 120 30 82 56 58 76 42 96 52 100 70 104 52 124 42 144 58 170 82 160 120 100 162Z" fill="#fff"/><path d="M50 104H82L94 80 112 128 124 104H150" stroke="#2563ff" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg><span>MediBridge</span></div>
+  <nav>
+   <button data-v="upload"><svg class="i" viewBox="0 0 24 24"><path d="M12 16V4M7 9l5-5 5 5M4 20h16"/></svg><span>Upload</span></button>
+   <button data-v="history"><svg class="i" viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg><span>My reports</span></button>
+   <button data-v="trends"><svg class="i" viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg><span>Trends</span></button>
+   <button data-v="ask"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><span>Ask</span></button>
+   <button data-v="compare"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Compare</span></button>
+   <button data-v="account"><svg class="i" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z"/></svg><span>Account</span></button>
+  </nav>
+  <div class="who"><div class="nme" id="who"></div><select class="lang" aria-label="Language"></select><button id="lo" onclick="logoutAsk()">Log out</button></div>
+ </aside>
+ <main>
+  <section id="upload"><h2>Upload a report</h2><p class="mut">PDF, PNG or JPG, up to 10 MB.</p>
+   <div class="card">
+    <div class="row"><input id="ut" placeholder="Report title (optional)"><input id="ud" type="date"></div>
+    <label class="drop" id="dz"><input id="uf" type="file" accept=".pdf,.png,.jpg,.jpeg"><b id="dn">Choose a file or drop it here</b><span class="mut small">We read the text and find each test result</span></label>
+    <button class="btn" id="ux" onclick="extract()">Extract results</button>
+   </div>
+   <div class="card" id="review" hidden><h3>Check the extracted values</h3><p class="mut small">Fix any mistakes and add rows for anything we missed. Confirming saves them and writes your explanation.</p>
+    <table><thead><tr><th>Test<th>Value<th>Unit<th>Range low<th>Range high<th></thead><tbody id="rb"></tbody></table>
+    <div class="acts" style="margin-top:14px"><button class="btn ghost" onclick="addRow()">Add row</button><select class="lang" aria-label="Summary language" style="width:auto"></select><button class="btn" id="cx" onclick="confirmRes()">Confirm and explain</button></div>
+   </div>
+  </section>
+
+  <section id="history"><h2>My reports</h2><p class="mut">Open a report to see where each result sits.</p>
+   <div id="hl"></div><div id="detail"></div>
+  </section>
+
+  <section id="trends"><h2>Trends over time</h2><p class="mut">Pick a test to see how it changed across your reports.</p>
+   <div class="card"><select id="tsel" onchange="drawTrend()"></select><div id="tout" style="margin-top:16px"></div></div>
+  </section>
+
+  <section id="ask"><h2>Ask a question</h2><p class="mut">Ask anything, or attach a lab report or prescription and ask about it. Answers do not replace professional medical advice.</p>
+   <div class="card"><select id="cr"></select>
+    <div id="dbar" class="dbar" hidden></div>
+    <div id="cm"></div>
+    <div class="sg" id="sg"></div>
+    <div id="prev" class="prev" hidden></div>
+    <div class="row" style="align-items:center">
+     <label class="btn ghost att" title="Attach a photo of a report or prescription">Photo<input type="file" id="cfi" accept="image/png,image/jpeg" hidden onchange="pickDoc(this)"></label>
+     <label class="btn ghost att" title="Attach a PDF">PDF<input type="file" id="cfp" accept="application/pdf" hidden onchange="pickDoc(this)"></label>
+     <input id="ci" placeholder="Type your question" onkeydown="if(event.key==='Enter')send()"><button class="btn" style="flex:0 0 auto" id="sb" onclick="send()">Send</button>
+    </div>
+    <p class="mut small" style="margin:10px 0 0">AI explanations are for understanding only and are not a diagnosis. For medicine decisions, ask your doctor or pharmacist.</p>
+   </div>
+  </section>
+
+  <section id="compare"><h2>Compare reports</h2><p class="mut">Choose an earlier and a later report to see how your results moved.</p>
+   <div class="card"><div class="row"><div><div class="small mut">Earlier report</div><select id="ca"></select></div><div><div class="small mut">Later report</div><select id="cb"></select></div><button class="btn" style="flex:0 0 auto;align-self:flex-end" onclick="cmp()">Compare</button></div></div>
+   <div id="cc"></div>
+  </section>
+  <section id="account"><h2>Account and privacy</h2><p class="mut">Your reports are private to your account.</p><p class="mut">Your report text and questions are sent to an AI service (OpenRouter) to create answers. Voice is turned into text in your browser.</p>
+   <div class="card"><h3 style="margin-bottom:8px">Your account</h3><p id="acct" class="mut"></p></div>
+   <div class="card"><h3 style="margin-bottom:6px;color:var(--hi)">Delete my account and data</h3><p class="mut">This permanently deletes your account, every uploaded report file, all extracted results, summaries and chat history. It cannot be undone.</p>
+    <input id="dp" type="password" placeholder="Enter your password to confirm" autocomplete="current-password" style="max-width:340px;margin:6px 0 12px">
+    <div><button class="btn danger" id="db" onclick="delAcct()">Delete everything</button></div></div>
+  </section>
+ </main>
+</div>
+<div id="toast"></div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+let T=localStorage.mb,DOC=null,PENDING=null,RID,CID,M='login',askRep='',tt;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'bad':'';t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500);}
+async function api(p,o={}){
+  const fd=o.body instanceof FormData,h={};if(T)h.Authorization='Bearer '+T;if(!fd)h['Content-Type']='application/json';
+  const r=await fetch('/api'+p,{...o,headers:h,body:o.body&&!fd?JSON.stringify(o.body):o.body});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401&&!p.startsWith('/auth')){logout('Your session ended. Please log in again.');throw new Error('Session ended');}
+  if(!r.ok)throw new Error(d.error||'Something went wrong');return d;}
+/* auth */
+function mode(m){M=m;$('#mL').classList.toggle('on',m==='login');$('#mR').classList.toggle('on',m==='register');$('#an').style.display=m==='register'?'block':'none';
+ $('#ab').textContent=m==='login'?'Log in':'Create account';$('#ft').textContent=m==='login'?'Welcome back':'Create your account';$('#aerr').textContent='';}
+async function submitAuth(){const b=$('#ab');b.disabled=true;$('#aerr').textContent='';
+ try{const d=await api('/auth/'+M,{method:'POST',body:{name:$('#an').value,email:$('#ae').value,password:$('#ap').value}});
+  T=d.token;localStorage.mb=T;localStorage.mbn=d.name||'';start();}catch(e){$('#aerr').textContent=e.message;}b.disabled=false;}
+function logoutAsk(){const b=$('#lo');if(b.dataset.s){logout();return;}b.dataset.s=1;b.textContent='Tap again to log out';setTimeout(()=>{b.dataset.s='';b.textContent='Log out';},3000);}
+function logout(msg){T=null;CID=null;DOC=null;PENDING=null;$('#cm').innerHTML='';$('#dbar').hidden=true;$('#prev').hidden=true;$('#cr').disabled=false;setChips('none');localStorage.removeItem('mb');$('#app').classList.remove('on');$('#authv').style.display='grid';$('#lo').dataset.s='';$('#lo').textContent='Log out';if(msg)$('#aerr').textContent=msg;}
+function start(){$('#authv').style.display='none';$('#app').classList.add('on');$('#who').textContent=localStorage.mbn||'';go(location.hash.slice(1)||'upload');}
+/* router */
+function go(v){if(!['upload','history','trends','ask','compare','account'].includes(v))v='upload';location.hash=v;
+ $$('main section').forEach(s=>s.classList.toggle('on',s.id===v));$$('aside nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+ if(v==='history'){$('#detail').innerHTML='';hist();}if(v==='ask'||v==='compare')fill();if(v==='trends')loadTrends();if(v==='account')loadAcct();}
+$$('aside nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
+/* upload */
+const uf=$('#uf');uf.onchange=()=>$('#dn').textContent=uf.files[0]?uf.files[0].name:'Choose a file or drop it here';
+const dz=$('#dz');['dragover','dragenter'].forEach(e=>dz.addEventListener(e,x=>{x.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(e=>dz.addEventListener(e,x=>{x.preventDefault();dz.classList.remove('over')}));
+dz.addEventListener('drop',x=>{if(x.dataTransfer.files[0]){uf.files=x.dataTransfer.files;uf.onchange();}});
+function addRow(r={}){const tr=document.createElement('tr');tr.innerHTML=['test_name','value','unit','ref_low','ref_high'].map(k=>`<td><input data-k="${k}" value="${esc(r[k])}"></td>`).join('')+'<td><button class="btn ghost" style="padding:6px 10px" onclick="this.closest(\'tr\').remove()" aria-label="Remove row">×</button></td>';if(r.source){const n=document.createElement('div');n.className='src mut small';n.textContent=r.source;tr.cells[0].append(n);}if(r.check){const w=document.createElement('div');w.className='small';w.style.color='#b05a14';w.textContent='⚠ '+r.check;tr.cells[0].append(w);tr.style.background='#fff3d6';tr.addEventListener('input',()=>{tr.style.background='';w.remove();},{once:true});}$('#rb').appendChild(tr);}
+async function extract(){const f=uf.files[0];if(!f)return toast('Choose a file first',1);const b=$('#ux');b.disabled=true;b.textContent='Reading your report…';
+ try{const fd=new FormData();fd.append('file',f);fd.append('title',$('#ut').value||f.name);fd.append('report_date',$('#ud').value);
+  const d=await api('/reports/upload',{method:'POST',body:fd});RID=d.reportId;$('#rb').innerHTML='';d.results.forEach(addRow);if(!d.results.length){addRow();toast('No values found automatically. Enter them below.');}
+  $('#review').hidden=false;$('#review').scrollIntoView({behavior:'smooth'});}catch(e){toast(e.message,1);}b.disabled=false;b.textContent='Extract results';}
+async function confirmRes(){const b=$('#cx');b.disabled=true;b.textContent='Writing your summary…';
+ try{const results=[...$('#rb').rows].map(tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(i=>[i.dataset.k,i.value])));
+  await api(`/reports/${RID}/results`,{method:'PUT',body:{results}});await api(`/reports/${RID}/explain`,{method:'POST',body:{lang:localStorage.mbl||'en'}});
+  $('#review').hidden=true;uf.value='';$('#dn').textContent='Choose a file or drop it here';go('history');openRep(RID);}catch(e){toast(e.message,1);}b.disabled=false;b.textContent='Confirm and explain';}
+/* history */
+const rank={serious:0,moderate:1,mild:2,normal:3,unknown:4};
+const LV={normal:'Normal',mild:'Mild concern',moderate:'Moderate concern',serious:'Serious concern',unknown:'No range on report'};
+const MEAN=[[/hba1c|glycated|glycosylated/i,'Your average blood sugar over the last 2 to 3 months'],[/hemoglobin|\bhb\b/i,'Carries oxygen around your body'],[/rbc|red blood|red cell/i,'The red cells that carry oxygen'],[/pcv|hematocrit|packed cell/i,'How much of your blood is red cells'],[/mchc/i,'How full each red cell is of oxygen carrier'],[/\bmcv\b/i,'The average size of your red cells'],[/\bmch\b/i,'The oxygen carrier inside each red cell'],[/neutrophil/i,'White cells that fight germs such as bacteria'],[/lymphocyte/i,'White cells that fight viruses'],[/eosinophil/i,'White cells linked to allergies'],[/monocyte/i,'White cells that clear germs and damaged cells'],[/basophil/i,'White cells involved in allergic reactions'],[/wbc|white blood|leuko/i,'The cells that fight infection'],[/platelet/i,'Tiny cells that help your blood clot'],[/\besr\b/i,'A general sign of swelling or irritation in the body'],[/glucose|sugar/i,'The amount of sugar in your blood'],[/bilirubin/i,'A yellow substance the liver clears from old red cells'],[/sgpt|\balt\b/i,'A liver enzyme that rises when the liver is stressed'],[/sgot|\bast\b/i,'An enzyme found in the liver and muscles'],[/alkaline|\balp\b/i,'An enzyme found in the liver and bones'],[/creatinine/i,'A waste product your kidneys filter out'],[/urea/i,'A waste product your kidneys filter out'],[/uric/i,'A waste product that can build up in the blood'],[/tsh|thyroid/i,'Tells your thyroid how much hormone to make'],[/vitamin d/i,'Helps your bones take in calcium'],[/b12/i,'Keeps your nerves and blood cells healthy'],[/albumin/i,'The main protein in your blood, made by the liver'],[/protein/i,'All the proteins in your blood'],[/sodium/i,'A mineral that balances the fluids in your body'],[/potassium/i,'A mineral your muscles, nerves and heart need'],[/ldl/i,'Cholesterol that can build up in blood vessels'],[/hdl/i,'Cholesterol that helps clear fats from the blood'],[/triglycer/i,'A type of fat in your blood'],[/cholesterol/i,'Fats in your blood'],[/calcium/i,'A mineral for bones, muscles and nerves']];
+const mean=n=>{const m=MEAN.find(x=>x[0].test(n));return m?m[1]:'';};
+const uc=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const say=t=>t.level==='normal'?'Within the expected range':t.level==='unknown'?'The report gives no expected range':uc(({mild:'a little ',moderate:'',serious:'much '})[t.level]+(t.direction==='high'?'higher':'lower')+' than expected');
+async function hist(){try{const l=await api('/reports');$('#hl').innerHTML=l.length?l.map(r=>`<div class="item" tabindex="0" onclick="openRep(${r.id})" onkeydown="if(event.key==='Enter')openRep(${r.id})"><div><b>${esc(r.title)}</b><div class="mut small">${esc((r.report_date||r.created_at||'').slice(0,10))}</div></div><span class="chip ${r.verified?'c-ok':'c-lo'}">${r.verified?'Reviewed':'Not confirmed'}</span></div>`).join(''):'<div class="card mut">No reports yet. Upload one to get started.</div>';}catch(e){toast(e.message,1);}}
+function strip(t,pins){const lo=t.ref_low,hi=t.ref_high;if(lo==null||hi==null)return '<div class="mut small">No expected range</div>';
+ const sp=(hi-lo)||1,mn=lo-sp*.6,mx=hi+sp*.6,pc=v=>Math.max(3,Math.min(97,(v-mn)/(mx-mn)*100));
+ return `<div class="strip"><i class="band" style="left:${pc(lo)}%;width:${pc(hi)-pc(lo)}%"></i>${(pins||[{v:t.value,c:t.level}]).map(p=>`<b class="pin ${p.c}" style="left:${pc(p.v)}%"></b>`).join('')}</div>`;}
+const ul=a=>a&&a.length?`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="mut">Nothing specific to add.</p>';
+const advCards=j=>`<div class="three"><div class="card"><h3 style="margin-bottom:10px">Suggestions</h3>${ul(j.suggestions)}</div><div class="card"><h3 style="margin-bottom:10px">Precautions</h3>${ul(j.precautions)}</div><div class="card"><h3 style="margin-bottom:10px">How to improve</h3>${ul(j.improve)}</div></div>`;
+const parseEx=t=>{try{const j=JSON.parse(t);return j&&j.contains!==undefined?j:null;}catch{return null;}};
+function row(t){return `<div class="res"><div class="nm">${esc(t.test_name)}<div class="mean">${esc(mean(t.test_name))}</div></div><div><span class="v">${t.value}</span> <span class="mut small">${esc(t.unit)}</span><div class="mut small">Expected ${t.ref_low??'?'} to ${t.ref_high??'?'}</div></div>${strip(t)}<div><span class="chip c-${t.level}">${LV[t.level]}</span><div class="small mut" style="margin-top:4px">${say(t)}</div></div></div>`;}
+async function openRep(id){try{const r=await api('/reports/'+id);RID=id;$('#hl').innerHTML='';
+ const rs=[...r.results].sort((a,b)=>rank[a.level]-rank[b.level]),att=rs.filter(t=>['mild','moderate','serious'].includes(t.level)),ok=rs.filter(t=>t.level==='normal'),nr=rs.filter(t=>t.level==='unknown'),ex=parseEx(r.explanation);
+ $('#detail').innerHTML=`<button class="btn ghost" onclick="hist();$('#detail').innerHTML=''" style="margin-bottom:14px">Back to reports</button>
+ <div class="card"><h3>${esc(r.title)}</h3><div class="mut small">${esc((r.report_date||'').slice(0,10))}</div>
+ <div class="sum"><div><b>${rs.length}</b><span class="mut small">tests checked</span></div><div><b style="color:var(--ok)">${ok.length}</b><span class="mut small">normal</span></div><div><b style="color:${att.length?'var(--hi)':'var(--ok)'}">${att.length}</b><span class="mut small">need attention</span></div></div></div>
+ <div class="card"><h3 style="margin-bottom:12px">Report summary</h3>
+  ${ex?`<h4>What this report contains</h4><p>${esc(ex.contains)}</p>`:''}
+  <h4>Tests checked (${rs.length})</h4><div class="tags">${rs.map(t=>`<span class="tag">${esc(t.test_name)}</span>`).join('')}</div>
+  ${ex?`<h4>What the results show</h4><p>${esc(ex.indicates)}</p>`:''}
+  <h4>Normal results (${ok.length})</h4>${ok.length?`<div class="tags">${ok.map(t=>`<span class="tag ok">${esc(t.test_name)}</span>`).join('')}</div>`:'<p class="mut">None of the results are inside their expected range.</p>'}
+  <h4>Results that need attention (${att.length})</h4>${att.length?`<ul>${att.map(t=>`<li><b>${esc(t.test_name)}</b>: ${t.value} ${esc(t.unit)}. ${say(t)} (${LV[t.level]}).</li>`).join('')}</ul>`:'<p>None. Every result is inside its expected range.</p>'}
+  ${ex?`<h4>The big picture</h4><p>${esc(ex.overall)}</p>`:'<p class="mut">The written summary is not ready yet. Click "Write a new summary" below.</p>'}
+  </div>
+ <div class="card"><h3>Your results</h3>
+  <div class="legend"><span><i></i>Expected range</span><span><b></b>Your result</span><span>A marker left of the green area is lower than expected, and right of it is higher.</span></div>
+  ${att.length?`<h4>Needs attention (${att.length})</h4>${att.map(row).join('')}`:''}
+  ${ok.length?`<h4>Normal (${ok.length})</h4>${ok.map(row).join('')}`:''}
+  ${nr.length?`<h4>No expected range on the report</h4>${nr.map(row).join('')}`:''}
+  <details class="how"><summary>How are these labels decided?</summary><p>Each label shows how far a result is from the range printed on your report. Normal means inside the range. Mild concern means just outside it (by up to a quarter of the range). Moderate concern means clearly outside it (by up to the full size of the range). Serious concern means far outside it (by more than the full size of the range). The labels describe distance from the range only. They are not a diagnosis.</p></details></div>
+ <div class="card"><div class="acts"><select class="lang" aria-label="Summary language" style="width:auto"></select><button class="btn" onclick="regen(${id},this)">Write a new summary</button><button class="btn ghost" onclick="listen(this,${id})">Listen</button><button class="btn ghost" onclick="pdf(${id},this)">Download PDF</button><button class="btn ghost" onclick="askRep=${id};go('ask')">Ask about this report</button><button class="btn danger" onclick="del(${id},this)">Delete report</button></div></div>`;
+ fillLang();window.scrollTo({top:0,behavior:'smooth'});}catch(e){toast(e.message,1);}}
+async function listen(b,id){
+ const sy=window.speechSynthesis;if(!sy)return toast('Your browser cannot read aloud.',1);
+ const stop=()=>{sy.cancel();b.dataset.on='';b.textContent='Listen';};
+ if(b.dataset.on)return stop();
+ const code=['te','hi'].includes(localStorage.mbl)?localStorage.mbl:'en';
+ const vs=sy.getVoices(),voice=vs.find(v=>v.lang.replace('_','-')===code+'-IN')||vs.find(v=>v.lang.startsWith(code));
+ if(!voice&&code!=='en')return toast('This device has no '+(code==='te'?'Telugu':'Hindi')+' voice.',1);
+ // Written once for each language, then replayed
+ const saved=b.talk||(b.talk={});
+ if(!saved[code]){
+  b.disabled=true;b.textContent='Preparing…';
+  try{saved[code]=(await api(`/reports/${id}/talk`,{method:'POST',body:{lang:code}})).text;}catch(e){toast(e.message,1);}
+  b.disabled=false;b.textContent='Listen';
+  if(!saved[code]||!b.isConnected)return;
+ }
+ const text=saved[code];
+ const parts=text.split(/(?<=[.!?।])\s+/);
+ sy.cancel();b.dataset.on=1;b.textContent='Stop';let n=0;
+ const next=()=>{if(!b.dataset.on)return;if(!b.isConnected||n>=parts.length)return stop();
+  const u=new SpeechSynthesisUtterance(parts[n++]);u.lang=code+'-IN';if(voice)u.voice=voice;u.rate=.9;u.onend=next;sy.speak(u);};
+ next();
+}
+window.speechSynthesis&&speechSynthesis.getVoices();
+addEventListener('hashchange',()=>window.speechSynthesis&&speechSynthesis.cancel());
+async function regen(id,b){b.disabled=true;b.textContent='Writing your summary…';try{await api(`/reports/${id}/explain`,{method:'POST',body:{lang:localStorage.mbl||'en'}});openRep(id);}catch(e){toast(e.message,1);b.disabled=false;b.textContent='Write a new summary';}}
+function del(id,b){if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to delete';setTimeout(()=>{b.dataset.s='';b.textContent='Delete report';},3000);return;}
+ api('/reports/'+id,{method:'DELETE'}).then(()=>{toast('Report deleted');hist();$('#detail').innerHTML='';}).catch(e=>toast(e.message,1));}
+/* ask + compare */
+async function fill(){try{const l=await api('/reports');const o=l.map(r=>`<option value="${r.id}">${esc(r.title)}</option>`).join('');
+ $('#cr').innerHTML='<option value="">General question (no report)</option>'+o;if(askRep)$('#cr').value=askRep;$('#ca').innerHTML=o;$('#cb').innerHTML=o;if(l[1]){$('#ca').value=l[1].id;$('#cb').value=l[0].id;}}catch(e){toast(e.message,1);}}
+$('#cr').onchange=()=>{CID=null;$('#cm').innerHTML='';askRep=$('#cr').value;};
+function bub(c,t){const d=document.createElement('div');d.className='msg '+c;d.innerHTML=t;$('#cm').appendChild(d);$('#cm').scrollTop=1e6;return d;}
+// Reads chat replies aloud, for people who find reading hard
+let talking=null;
+function hush(){const b=talking;talking=null;window.speechSynthesis&&speechSynthesis.cancel();if(b)b.textContent='🔊 Listen';}
+function speakReply(b,text,auto){
+ const sy=window.speechSynthesis;if(!sy){if(!auto)toast('Your browser cannot read aloud.',1);return;}
+ const was=talking===b;hush();if(was&&!auto)return;
+ const code=/[\u0C00-\u0C7F]/.test(text)?'te':/[\u0900-\u097F]/.test(text)?'hi':'en';
+ const vs=sy.getVoices(),voice=vs.find(v=>v.lang.replace('_','-')===code+'-IN')||vs.find(v=>v.lang.startsWith(code));
+ if(!voice&&code!=='en')return toast('This device has no '+(code==='te'?'Telugu':'Hindi')+' voice.',1);
+ const parts=text.split(/(?<=[.!?।])\s+|\n+/).filter(x=>x.trim());let n=0;
+ talking=b;b.textContent='⏹ Stop';
+ const next=()=>{if(talking!==b)return;if(!b.isConnected||n>=parts.length)return hush();
+  const u=new SpeechSynthesisUtterance(parts[n++]);u.lang=code+'-IN';if(voice)u.voice=voice;u.rate=.85;u.onend=next;sy.speak(u);};
+ next();
+}
+function addSpeaker(w,text){
+ const b=document.createElement('button');b.type='button';b.className='btn ghost';b.style.cssText='display:block;margin-top:10px;font-size:1.05rem';b.textContent='🔊 Listen';
+ b.onclick=()=>speakReply(b,text);w.append(b);$('#cm').scrollTop=1e6;speakReply(b,text,true);
+}
+// Stop reading when the person starts speaking or leaves the page
+document.addEventListener('click',e=>{if(e.target.closest('[aria-label="Speak your question"]'))hush();},true);
+addEventListener('hashchange',hush);
+// Large text for people who find small letters hard to read
+(()=>{const boxes=[];
+ const show=()=>{const big=localStorage.mbig==='1';document.documentElement.style.zoom=big?1.25:'';document.documentElement.classList.toggle('big',big);
+  const label={te:'అక్షరాల పరిమాణం',hi:'अक्षर का आकार'}[localStorage.mbl]||'Text size';
+  boxes.forEach(x=>{x.querySelector('span').textContent=label;x.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',i===(big?1:0)));});};
+ document.querySelectorAll('select.lang').forEach(sel=>{const x=document.createElement('div');x.className='tsize';
+  x.innerHTML='<span></span><div><button type="button" aria-label="Normal text">A</button><button type="button" aria-label="Large text">A</button></div>';
+  x.querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{localStorage.mbig=i?'1':'';show();});sel.after(x);boxes.push(x);});
+ document.addEventListener('change',e=>{if(e.target.matches('select.lang'))setTimeout(show);});
+ show();
+})();
+function quick(q){$('#ci').value=q;send();}
+async function send(){if(PENDING)return toast('Confirm or remove the attached file first',1);const m=$('#ci').value.trim();if(!m)return;$('#ci').value='';hush();const u=bub('u','');u.textContent=m;const w=bub('a','<span class="dots"><span></span><span></span><span></span></span>');$('#sb').disabled=true;
+ try{const d=await api('/chat',{method:'POST',body:{message:m,lang:localStorage.mbl||'en',reportId:CID||DOC?undefined:$('#cr').value||undefined,conversationId:CID,documentId:CID||!DOC?undefined:DOC.id}});CID=d.conversationId;
+  w.textContent=d.answer;addSpeaker(w,d.answer);}catch(e){w.textContent=e.message;}$('#sb').disabled=false;}
+const unitKey=u=>{const k=String(u||'').toLowerCase().replace(/\s/g,'').replace(/[µμ]/g,'u');return{'gm/dl':'g/dl','gms/dl':'g/dl','g%':'g/dl','mg%':'mg/dl','uiu/ml':'miu/l'}[k]||k;};
+const unitsDiffer=list=>new Set(list.map(x=>unitKey(x.unit)).filter(Boolean)).size>1;
+const UNITWARN='⚠ The units are different, so these numbers cannot be compared directly.';
+async function cmp(){
+ const a=$('#ca').value,b=$('#cb').value;if(!a||!b||a===b)return toast('Pick two different reports',1);
+ const c=$('#cc');c.innerHTML='<div class="card mut">Comparing your reports…</div>';
+ try{let[A,B]=await Promise.all([api('/reports/'+a),api('/reports/'+b)]);
+  if(A.report_date&&B.report_date&&A.report_date>B.report_date)[A,B]=[B,A];
+  const mb=new Map(B.results.map(t=>[t.key,t])),both=[];let skipped=0;
+  A.results.forEach(t=>{const o=mb.get(t.key);if(o){both.push([t,o]);mb.delete(t.key);}else skipped++;});skipped+=mb.size;
+  if(!both.length){c.innerHTML='<div class="card"><h3>No tests in common</h3><p class="mut">These reports check different things, such as a blood count and a kidney panel, so there is nothing to line up. Pick two reports of the same kind.</p></div>';return;}
+  const tr=(x,y)=>{const ga=x.gap||0,gb=y.gap||0;return x.level==='unknown'||y.level==='unknown'?['unknown','No range']:ga===0&&gb===0?['normal','Normal in both']:ga&&!gb?['normal','Moved closer to expected']:!ga&&gb?['serious','Moved further from expected']:Math.abs(gb-ga)<.05?['unknown','About the same']:gb<ga?['normal','Moved closer to expected']:['serious','Moved further from expected'];};
+  // Colour shows where the result is now: green normal, yellow a little outside, red needs attention
+  const GROUPS=[['high','Needs attention','#c62f27','#c62f27','▲'],['little','A little outside normal','#e5b400','#8a6100','●'],['nownormal','Normal now','#15935f','#0f6e49','✔'],['ok','Normal in both reports','#15935f','#0f6e49','✔'],['units','Cannot compare','#98a1b3','#5b6478','?']];
+  const items=both.map(([x,y])=>{const g=unitsDiffer([x,y])||x.level==='unknown'||y.level==='unknown'?'units':y.level==='mild'?'little':y.level!=='normal'?'high':x.level==='normal'?'ok':'nownormal';return{x,y,g};});
+  const card=({x,y,g})=>{const[,title,col,ink,icon]=GROUPS.find(q=>q[0]===g),lo=y.ref_low,hi=y.ref_high,u=esc(y.unit);
+    const max=Math.max(x.value,y.value)||1;
+    const colorOf=t=>({normal:'#15935f',mild:'#e5b400'})[t.level]||'#c62f27';
+    const bar=(label,t)=>`<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><span style="width:56px">${label}</span><div style="flex:1;background:#edf0f6;border-radius:8px"><div style="width:${Math.max(4,t.value/max*100)}%;height:18px;border-radius:8px;background:${colorOf(t)}"></div></div><b style="width:64px;text-align:right">${t.value}</b></div>`;
+    const where=t=>t.level==='normal'?'normal':lo!=null&&t.value<lo?'lower than normal':'higher than normal';
+    const move=y.value>x.value?'went up':y.value<x.value?'went down':'stayed the same';
+    const story=g==='ok'?'Your result was normal before and is normal now.':where(x)===where(y)&&y.level!=='normal'?`Your result ${move}. It is still ${where(y)}.`:`Your result ${move}. Before it was ${where(x)}. Now it is ${where(y)}.`;
+    const range=lo!=null&&hi!=null?`${lo} to ${hi}`:hi!=null?`below ${hi}`:lo!=null?`above ${lo}`:'not printed';
+    const body=g==='units'?`<p style="margin:8px 0">${unitsDiffer([x,y])?UNITWARN:'A normal range is missing, so this cannot be judged.'}</p><div class="small mut">Before: ${x.value} ${esc(x.unit)} · Now: ${y.value} ${u}</div>`
+      :`<p style="margin:8px 0">${story}</p>${bar('Before',x)}${bar('Now',y)}<div class="small mut" style="margin-top:8px">Normal: ${range} ${u}</div>`;
+    return `<div style="border:1px solid var(--line);border-left:6px solid ${col};border-radius:14px;padding:16px;margin-top:12px"><div style="font-size:1.1rem"><b>${esc(x.test_name)}</b></div><div class="small mut">${esc(mean(x.test_name))}</div><div style="color:${ink};font-weight:700;margin-top:6px">${icon} <span>${title}</span></div>${body}</div>`;};
+  const used=GROUPS.filter(q=>items.some(t=>t.g===q[0]));
+  const tiles=used.map(([k,title,col,ink])=>`<div style="flex:1;min-width:130px;border:2px solid ${col};border-radius:14px;padding:12px;text-align:center"><div style="font-size:2rem;font-weight:800;color:${ink}">${items.filter(t=>t.g===k).length}</div><div>${title}</div></div>`).join('');
+  c.innerHTML=`<div class="card"><p><b>Before:</b> <span class="src">${esc(A.title)}</span></p><p><b>Now:</b> <span class="src">${esc(B.title)}</span></p></div><div class="card"><h3>In short</h3><div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:12px">${tiles}</div></div><div class="card"><h3>Test by test</h3><p class="mut small">"Before" is the earlier report and "Now" is the later one.</p>${used.map(q=>items.filter(t=>t.g===q[0]).map(card).join('')).join('')}${skipped?`<p class="mut small">${skipped} test${skipped>1?'s were':' was'} in only one report, so ${skipped>1?'they were':'it was'} not compared.</p>`:''}</div><div id="adv"><div class="card mut">Preparing suggestions…</div></div>`;
+  api('/reports/compare-advice',{method:'POST',body:{a:A.id||a,b:B.id||b}}).then(j=>{$('#adv').innerHTML=`<div class="card"><h3 style="margin-bottom:8px">What changed</h3><p>${esc(j.trend)}</p></div>`+advCards(j);}).catch(e=>{$('#adv').innerHTML=`<div class="card mut">Suggestions could not be prepared: ${esc(e.message)}</div>`;});
+ }catch(e){c.innerHTML='';toast(e.message,1);}}
+const DOT={normal:'#12a26b',mild:'#e5a50a',moderate:'#ef7a2b',serious:'#d83a3a',unknown:'#8a93ab'};
+async function pdf(id,b){const t=b.textContent;b.disabled=true;b.textContent='Preparing PDF…';
+ try{const r=await fetch(`/api/reports/${id}/pdf`,{headers:{Authorization:'Bearer '+T}});if(!r.ok)throw new Error('Could not create the PDF');
+  const a=document.createElement('a');a.href=URL.createObjectURL(await r.blob());a.download='MediBridge-report.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);}catch(e){toast(e.message,1);}b.disabled=false;b.textContent=t;}
+async function loadTrends(){try{const l=await api('/reports/tests');
+ $('#tsel').style.display=l.length?'block':'none';
+ $('#tsel').innerHTML=l.map(t=>`<option value="${esc(t.key)}">${esc(t.name)} (${t.count} ${t.count>1?'reports':'report'})</option>`).join('');
+ if(!l.length){$('#tout').innerHTML='<p class="mut">Upload and confirm a report first. Trends appear once a test is in your reports.</p>';return;}drawTrend();}catch(e){toast(e.message,1);}}
+function trendSvg(p){
+ const W=720,H=290,L=54,R=24,T=26,B=52,last=p[p.length-1],lo=last.ref_low,hi=last.ref_high,vs=p.map(x=>x.value);
+ let mn=Math.min(...vs,lo??Infinity),mx=Math.max(...vs,hi??-Infinity);if(mn===mx){mn-=1;mx+=1;}const pad=(mx-mn)*.14;mn-=pad;mx+=pad;
+ const X=i=>p.length===1?(L+(W-L-R)/2):L+i*(W-L-R)/(p.length-1),Y=v=>T+(mx-v)/(mx-mn)*(H-T-B),fmt=v=>+v.toFixed(Math.abs(v)<10?2:1);
+ return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto" role="img" aria-label="Chart of results over time">`
+  +(lo!=null&&hi!=null?`<rect x="${L}" y="${Y(hi)}" width="${W-L-R}" height="${Y(lo)-Y(hi)}" fill="#d6f2e5"/><text x="${W-R-6}" y="${Y(hi)+15}" text-anchor="end" font-size="11" fill="#0c7a50">Expected range</text>`:'')
+  +[0,1,2,3].map(i=>mn+(mx-mn)*i/3).map(v=>`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#e2e6f0"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="#667089">${fmt(v)}</text>`).join('')
+  +(p.length>1?`<polyline fill="none" stroke="#2563ff" stroke-width="2.5" points="${p.map((x,i)=>X(i)+','+Y(x.value)).join(' ')}"/>`:'')
+  +p.map((x,i)=>`<circle cx="${X(i)}" cy="${Y(x.value)}" r="6.5" fill="${DOT[x.level]}" stroke="#fff" stroke-width="2"/><text x="${X(i)}" y="${Y(x.value)-13}" text-anchor="middle" font-size="12" font-weight="700" fill="#12203a">${x.value}</text>`).join('')
+  +p.map((x,i)=>p.length<=8||i%2===0?`<text x="${X(i)}" y="${H-24}" text-anchor="middle" font-size="11" fill="#667089">${esc(String(x.date).slice(0,10))}</text>`:'').join('')+'</svg>';}
+async function drawTrend(){const key=$('#tsel').value;if(!key)return;
+ try{const d=await api('/reports/trend?key='+encodeURIComponent(key)),p=d.points,f=p[0],l=p[p.length-1];
+  let s=p.length===1?`You have one ${d.name} result so far: ${l.value} ${l.unit}. Upload more reports to see a trend.`:`${d.name} went from ${f.value} to ${l.value} ${l.unit} across ${p.length} reports. The latest result is ${LV[l.level].toLowerCase()}.`;
+  if(p.length>1&&(f.gap||0)!==(l.gap||0))s+=l.gap<f.gap?' It has moved closer to the expected range.':' It has moved further from the expected range.';
+  const bad=unitsDiffer(p);
+  $('#tout').innerHTML=`<p${bad?' style="color:#b05a14"':''}>${esc(bad?UNITWARN:s)}</p>${bad?'':trendSvg(p)+'<p class="mut small">The green area is the expected range from your latest report. A change alone does not mean something is wrong.</p>'}
+  <div style="overflow:auto"><table><tr><th>Date<th>Report<th>Result<th>Status</tr>${p.map(x=>`<tr><td>${esc(String(x.date).slice(0,10))}<td>${esc(x.title)}<td>${x.value} ${esc(x.unit)}<td><span class="chip c-${x.level}">${LV[x.level]}</span></tr>`).join('')}</table></div>`;}catch(e){toast(e.message,1);}}
+async function loadAcct(){try{const u=await api('/auth/me');$('#acct').innerHTML=`${esc(u.name)}<br>${esc(u.email)}<br>${u.reports} saved report${u.reports===1?'':'s'}`;}catch(e){toast(e.message,1);}}
+function delAcct(){const b=$('#db');if(!b.dataset.s){b.dataset.s=1;b.textContent='Tap again to delete everything';setTimeout(()=>{b.dataset.s='';b.textContent='Delete everything';},4000);return;}
+ api('/auth/me',{method:'DELETE',body:{password:$('#dp').value}}).then(()=>{$('#dp').value='';localStorage.removeItem('mbn');logout('Your account and all your data were deleted.');}).catch(e=>{toast(e.message,1);b.dataset.s='';b.textContent='Delete everything';});}
+const KIND={prescription:'Prescription',report:'Medical report',other:'Other document'};
+const CHIPS={none:[['Explain my report','Explain my report briefly'],['What is out of range?','Which results are outside the printed range?'],['What is HbA1c?','What does HbA1c measure?']],
+ prescription:[['What does this prescription say?'],['Explain this in simple English'],['Translate to Telugu','Translate these instructions into Telugu'],['Translate to Hindi','Translate these instructions into Hindi']],
+ report:[['Explain this report simply','Explain this report in simple language'],['Values outside the range?','Which values are outside the reference range?'],['What do these terms mean?','What do these medical terms mean?']],
+ other:[['What does this document say?'],['Explain this in simple English']]};
+function setChips(k){$('#sg').innerHTML=(CHIPS[k]||CHIPS.none).map(x=>`<button data-q="${esc(x[1]||x[0])}">${esc(x[0])}</button>`).join('');}
+$('#sg').onclick=e=>{const q=e.target.dataset&&e.target.dataset.q;if(q)quick(q);};
+function newChat(){CID=null;$('#cm').innerHTML='';}
+async function pickDoc(inp){const f=inp.files[0];inp.value='';if(!f)return;
+ if(f.size>10*1024*1024)return toast('That file is larger than 10 MB',1);
+ if(PENDING)await cancelPrev();
+ const img=f.type.indexOf('image/')===0;PENDING={name:f.name,url:img?URL.createObjectURL(f):null};
+ $('#prev').hidden=false;
+ $('#prev').innerHTML=`${img?`<img alt="Preview of ${esc(f.name)}" src="${PENDING.url}">`:'<div class="pdfi">PDF</div>'}<div class="pm"><b>${esc(f.name)}</b><div class="mut small" id="pst">Reading the text in your file…</div></div><button class="btn ghost" onclick="cancelPrev()">Remove</button>`;
+ $('#sb').disabled=true;
+ try{const fd=new FormData();fd.append('file',f);const d=await api('/chat/upload',{method:'POST',body:fd});if(!PENDING){api('/chat/documents/'+d.documentId,{method:'DELETE'}).catch(()=>{});return;}PENDING.id=d.documentId;
+  $('#pst').textContent='Check the text we read, then confirm.';
+  $('#prev').insertAdjacentHTML('beforeend',`<div class="ver"><p class="small"><b>Please check this text.</b> Reading a photo can cause mistakes, especially with handwriting. Correct anything wrong, and delete parts you cannot read instead of guessing.</p>
+   <div class="row"><div><div class="small mut">This file is a</div><select id="vk">${Object.keys(KIND).map(k=>`<option value="${k}"${k===d.kind?' selected':''}>${KIND[k]}</option>`).join('')}</select></div></div>
+   <textarea id="vt" rows="9" aria-label="Text read from your file"></textarea>
+   <div class="acts" style="margin-top:10px"><button class="btn" id="vb" onclick="confirmDoc()">Looks right, use this</button><button class="btn ghost" onclick="cancelPrev()">Cancel</button></div></div>`);
+  $('#vt').value=d.text;}
+ catch(e){await cancelPrev();toast(e.message,1);}}
+async function cancelPrev(){const p=PENDING;PENDING=null;$('#prev').hidden=true;$('#prev').innerHTML='';$('#sb').disabled=false;
+ if(p&&p.id)try{await api('/chat/documents/'+p.id,{method:'DELETE'});}catch{}}
+async function confirmDoc(){const b=$('#vb');b.disabled=true;
+ try{const kind=$('#vk').value;await api('/chat/documents/'+PENDING.id,{method:'PUT',body:{text:$('#vt').value,kind}});
+  DOC={id:PENDING.id,kind,name:PENDING.name,url:PENDING.url};PENDING=null;$('#prev').hidden=true;$('#prev').innerHTML='';$('#sb').disabled=false;newChat();useDoc();}
+ catch(e){toast(e.message,1);b.disabled=false;}}
+function useDoc(){$('#cr').value='';$('#cr').disabled=true;askRep='';
+ $('#dbar').hidden=false;$('#dbar').innerHTML=`<span><b>${KIND[DOC.kind]}:</b> ${esc(DOC.name)}. Your questions use this document only.</span><button class="btn ghost" onclick="dropDoc()">Remove document</button>`;
+ const at=bub('u','');
+ if(DOC.url){const im=document.createElement('img');im.src=DOC.url;im.alt='Attached photo: '+DOC.name;im.style.cssText='display:block;max-width:240px;max-height:240px;border-radius:10px;margin-bottom:6px';at.appendChild(im);}
+ else{const pb=document.createElement('b');pb.textContent='PDF';pb.style.cssText='display:inline-block;background:#fff;color:#a04a10;border-radius:6px;padding:1px 8px;margin-right:8px';at.appendChild(pb);}
+ at.appendChild(document.createTextNode(DOC.name));
+ setChips(DOC.kind);const m=bub('a','');m.textContent=`I have read your ${KIND[DOC.kind].toLowerCase()}. Ask me about it, for example "${CHIPS[DOC.kind][0][1]||CHIPS[DOC.kind][0][0]}". I can explain what is written, but I cannot diagnose or advise on medicines.`;}
+function dropDoc(){DOC=null;newChat();$('#cr').disabled=false;$('#dbar').hidden=true;setChips('none');}
+function fillLang(){$$('select.lang').forEach(s=>{s.innerHTML='<option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option>';s.value=localStorage.mbl||'en';s.onchange=()=>{localStorage.mbl=s.value;$$('select.lang').forEach(x=>x.value=s.value);};});}
+fillLang();setChips('none');
+if(T)start();
+</script>
+<script src="voice.js"></script>
+<script src="i18n.js"></script></body></html>
